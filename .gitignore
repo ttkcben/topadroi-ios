@@ -1,0 +1,9 @@
+# TopadroiSDK (iOS) — build 產物 / 工具產生檔（拆成獨立公開 repo 後生效）
+.build/
+.swiftpm/
+DerivedData/
+# XcodeGen 由 project.yml 產生；勿入庫（用 ./test-ios.sh 重建）
+*.xcodeproj/
+*.pcm
+*.xcuserstate
+.DS_Store

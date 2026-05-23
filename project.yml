@@ -1,0 +1,50 @@
+# XcodeGen 規格：產生真實 .xcodeproj + 明確 scheme，供 on-simulator XCTest。
+# 用途：繞過 Xcode 16.3 對 bare SwiftPM 套件「自動 scheme 產生」的 crash
+# （__SwiftDeferredNSArray intersectsSet:）。Package.swift 仍保留供 SwiftPM 消費；
+# 此 .xcodeproj 僅供 CI/本機 iOS 模擬器測試。
+#
+# 用法：
+#   cd mobile/ios && xcodegen generate
+#   xcodebuild test -project TopadroiSDK.xcodeproj -scheme TopadroiSDK \
+#     -destination 'platform=iOS Simulator,name=iPhone 15'
+name: TopadroiSDK
+options:
+  bundleIdPrefix: com.topadroi
+  deploymentTarget:
+    iOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+targets:
+  TopadroiSDK:
+    type: framework
+    platform: iOS
+    sources:
+      - path: Sources/TopadroiSDK
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.topadroi.sdk
+        GENERATE_INFOPLIST_FILE: "YES"
+        DEFINES_MODULE: "YES"
+  TopadroiSDKTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/TopadroiSDKTests
+    dependencies:
+      - target: TopadroiSDK
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.topadroi.sdk.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+schemes:
+  TopadroiSDK:
+    build:
+      targets:
+        TopadroiSDK: all
+        TopadroiSDKTests: [test]
+    test:
+      targets:
+        - TopadroiSDKTests
+      gatherCoverageData: false
