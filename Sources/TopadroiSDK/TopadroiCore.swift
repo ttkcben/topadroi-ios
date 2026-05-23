@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // TopadroiCore — 純邏輯層（無 UIKit / ATT / AdSupport 依賴）。
 //
 // 把「事件組裝、user_data 建構、offline queue」等與平台無關的邏輯抽出，

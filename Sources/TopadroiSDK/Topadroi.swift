@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // TopadroiSDK — 公開 API + iOS 平台膠水。
 //
 // 整個檔案以 #if canImport(UIKit) 包覆：iOS/tvOS 才編譯；macOS（swift test）跳過，

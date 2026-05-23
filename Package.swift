@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "TopadroiSDK", targets: ["TopadroiSDK"]),
     ],
     targets: [
-        .target(name: "TopadroiSDK"),
+        .target(name: "TopadroiSDK", resources: [.copy("PrivacyInfo.xcprivacy")]),
         .testTarget(name: "TopadroiSDKTests", dependencies: ["TopadroiSDK"]),
     ]
 )
