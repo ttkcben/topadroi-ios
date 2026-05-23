@@ -29,6 +29,9 @@ public final class Topadroi {
     private let lock = NSLock()
     private let queue = EventQueue(maxQueue: 1000)
     private var flushTimer: Timer?
+    // 指數退避狀態：連續失敗時延後自動 flush，避免伺服器不可用/離線時密集重試。
+    private var consecutiveFailures = 0
+    private var nextAllowedFlush = Date.distantPast
     private let session = URLSession(configuration: .default)
 
     private var appScopedId: String {
@@ -59,7 +62,7 @@ public final class Topadroi {
         shared.enqueue(event: event, properties: properties)
     }
 
-    public static func flush() { shared.flushNow() }
+    public static func flush() { shared.flushNow(force: true) }
 
     public static func reset() {
         shared.lock.lock(); shared.queue.clear(); shared.persistQueue(); shared.lock.unlock()
@@ -124,7 +127,8 @@ public final class Topadroi {
         if shouldFlush { flushNow() }
     }
 
-    private func flushNow() {
+    private func flushNow(force: Bool = false) {
+        if !force, Date() < nextAllowedFlush { return }   // 退避視窗內，跳過自動 flush
         lock.lock()
         let batch = queue.head(100)
         lock.unlock()
@@ -148,9 +152,14 @@ public final class Topadroi {
                 self.queue.removeByIds(sentIds)
                 self.persistQueue()
                 self.lock.unlock()
+                self.consecutiveFailures = 0
+                self.nextAllowedFlush = .distantPast
                 self.log("flushed \(batch.count) events")
             } else {
-                self.log("flush failed (retry later): \(err?.localizedDescription ?? "http error")")
+                self.consecutiveFailures += 1
+                let delay = RetryPolicy.nextDelaySeconds(failureCount: self.consecutiveFailures, base: self.options.flushInterval)
+                self.nextAllowedFlush = Date().addingTimeInterval(delay)
+                self.log("flush failed (retry after \(Int(delay))s backoff): \(err?.localizedDescription ?? "http error")")
             }
         }.resume()
     }

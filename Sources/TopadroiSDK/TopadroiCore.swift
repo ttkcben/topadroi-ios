@@ -112,3 +112,14 @@ public final class EventQueue {
 
     public func load(_ arr: [[String: Any]]) { events = arr }
 }
+
+/// 純邏輯：指數退避重試延遲（秒）。`failureCount` = 連續失敗次數（0 = 無失敗，用正常間隔）。
+/// 避免伺服器不可用 / 離線時密集重試（省電量+網路、降伺服器負載）。確定性，可在 host 單元測試。
+public enum RetryPolicy {
+    /// `base`：正常 flush 間隔秒數；`cap`：退避上限（預設 3600 秒 = 1 小時）。
+    public static func nextDelaySeconds(failureCount: Int, base: Double = 30, cap: Double = 3600) -> Double {
+        guard failureCount > 0 else { return base }
+        let delay = base * pow(2.0, Double(failureCount - 1))
+        return min(delay, cap)
+    }
+}

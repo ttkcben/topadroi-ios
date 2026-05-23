@@ -1,8 +1,8 @@
 # TopadroiSDK for iOS
 
-A lightweight event-collection SDK for iOS. It buffers events on-device (offline queue),
-batches them, and forwards them over HTTPS to your **topadroi** server endpoint for
-downstream processing. The SDK is a thin client — all routing, transformation, and delivery
+A lightweight event-collection SDK for iOS. It buffers events on-device (offline queue with
+exponential-backoff retry), batches them, and forwards them over HTTPS to your **topadroi**
+server endpoint for downstream processing. The SDK is a thin client — all routing, transformation, and delivery
 logic lives server-side.
 
 - **Minimum iOS**: 14.0 · **Swift**: 5.9 · **Distribution**: Swift Package Manager (tag-based)

@@ -109,4 +109,24 @@ final class TopadroiCoreTests: XCTestCase {
         XCTAssertEqual(head.count, 2)
         XCTAssertEqual(q.count, 3, "head 只讀不移除")
     }
+
+    // MARK: - RetryPolicy（指數退避）
+
+    func testRetryPolicy_noFailureUsesBaseInterval() {
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 0), 30)
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: -5), 30, "負數視同無失敗")
+    }
+
+    func testRetryPolicy_exponentialBackoff() {
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 1), 30)
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 2), 60)
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 3), 120)
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 4), 240)
+    }
+
+    func testRetryPolicy_capsAtMax() {
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 8), 3600, "30*2^7=3840 → 封頂 3600")
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 99), 3600)
+        XCTAssertEqual(RetryPolicy.nextDelaySeconds(failureCount: 7), 1920, "30*2^6=1920 未超上限")
+    }
 }
